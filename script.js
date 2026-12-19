@@ -590,6 +590,8 @@
     });
   }
 
+  const BASE_SWARM_TEMPO = 0.85;
+
   const swarmState = {
     active: false,
     rafId: 0,
@@ -896,7 +898,8 @@
       if (!swarmState.active) return;
       const dtMs = Math.min(now - lastNow, 50);
       lastNow = now;
-      virtualElapsed += dtMs * swarmState.speed;
+      const effectiveSpeed = BASE_SWARM_TEMPO * swarmState.speed;
+      virtualElapsed += dtMs * effectiveSpeed;
 
       if (!countersStarted && virtualElapsed >= 850) {
         countersStarted = true;
@@ -927,7 +930,7 @@
       }
 
       const followRate = virtualElapsed >= returnStart ? 7.5 : 5.2;
-      camY += (desiredCamY - camY) * (1 - Math.exp(-(dtMs / 1000) * followRate * swarmState.speed));
+      camY += (desiredCamY - camY) * (1 - Math.exp(-(dtMs / 1000) * followRate * effectiveSpeed));
       window.scrollTo(0, camY);
 
       const curScrollX = window.scrollX;
