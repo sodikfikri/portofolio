@@ -20,7 +20,14 @@
         "I’m <strong>Moh. Sodik Fikri</strong> — a Software Engineer turned Product Leader with 7+ years of experience building scalable web applications, leading cross-functional Scrum teams, and turning complex business requirements into reliable products.",
       "hero.ctaPrimary": "Let's Collaborate",
       "hero.ctaSecondary": "Explore Career Journey",
+      "hero.replay": "Replay Build",
       "hero.location": "Surabaya & Probolinggo, East Java, Indonesia",
+
+      "swarm.building": "3 agents building page...",
+      "swarm.skip": "Skip · Esc",
+      "swarm.agent1": "Sodik · Product Lead",
+      "swarm.agent2": "Frontend · Next.js/TS",
+      "swarm.agent3": "Backend · Node/Laravel",
 
       "snapshot.role": "Product Team Lead & Software Engineer",
       "snapshot.yrs": "Yrs",
@@ -197,7 +204,14 @@
         "Saya <strong>Moh. Sodik Fikri</strong> — seorang Programmer dan Software Engineer yang kini memimpin tim sebagai Product Leader dengan pengalaman 7+ tahun membangun aplikasi web yang andal, memimpin tim lintas fungsi dengan Scrum, dan mengubah kebutuhan bisnis menjadi produk nyata.",
       "hero.ctaPrimary": "Mari Berkolaborasi",
       "hero.ctaSecondary": "Lihat Perjalanan Karier",
+      "hero.replay": "Putar Ulang Build",
       "hero.location": "Surabaya & Probolinggo, Jawa Timur, Indonesia",
+
+      "swarm.building": "3 agen membangun halaman...",
+      "swarm.skip": "Lewati · Esc",
+      "swarm.agent1": "Sodik · Product Lead",
+      "swarm.agent2": "Frontend · Next.js/TS",
+      "swarm.agent3": "Backend · Node/Laravel",
 
       "snapshot.role": "Product Team Lead & Software Engineer",
       "snapshot.yrs": "Thn",
@@ -545,6 +559,478 @@
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  function animateStatCounters(delayMs = 260) {
+    if (prefersReducedMotion()) return;
+    document.querySelectorAll(".stat-num[data-count-target]").forEach((el) => {
+      const target = Number(el.getAttribute("data-count-target"));
+      const start = Number(el.getAttribute("data-count-start") || 0);
+      const decimals = Number(el.getAttribute("data-count-decimals") || 0);
+      const suffix = el.getAttribute("data-count-suffix") || "";
+      if (!Number.isFinite(target)) return;
+
+      const duration = 850;
+      const startTime = performance.now() + delayMs;
+
+      const tick = (now) => {
+        if (now < startTime) {
+          window.requestAnimationFrame(tick);
+          return;
+        }
+        const elapsed = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - elapsed, 3);
+        const current = start + (target - start) * eased;
+        const formatted = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+        el.textContent = `${formatted}${suffix}`;
+        if (elapsed < 1) {
+          window.requestAnimationFrame(tick);
+        }
+      };
+
+      window.requestAnimationFrame(tick);
+    });
+  }
+
+  const swarmState = {
+    active: false,
+    rafId: 0,
+    finishTimer: 0,
+    speed: 1,
+    targets: []
+  };
+
+  function finishSwarm(options = {}) {
+    if (!swarmState.active) return;
+    swarmState.active = false;
+    window.cancelAnimationFrame(swarmState.rafId);
+    window.clearTimeout(swarmState.finishTimer);
+
+    swarmState.targets.forEach((el) => {
+      el.classList.add("is-built");
+      el.classList.remove("swarm-target");
+    });
+    swarmState.targets = [];
+
+    document.querySelectorAll(".reveal").forEach((el) => {
+      el.classList.add("is-visible");
+      el.style.removeProperty("--reveal-delay");
+    });
+
+    document.documentElement.classList.remove("swarm-active");
+
+    const stage = document.getElementById("swarm-stage");
+    const boxes = document.getElementById("swarm-boxes");
+    const cursors = document.getElementById("swarm-cursors");
+    const hud = document.getElementById("swarm-hud");
+
+    if (boxes) boxes.innerHTML = "";
+    if (cursors) cursors.innerHTML = "";
+    if (stage) stage.hidden = true;
+    if (hud) hud.hidden = true;
+
+    if (options.returnTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function createCursorEl(agent) {
+    const el = document.createElement("div");
+    el.className = "swarm-cursor";
+    el.style.setProperty("--agent-color", agent.color);
+    el.innerHTML = `
+      <svg class="swarm-cursor-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5.5 3.2L19.2 11.4L12.6 13.6L9.4 19.8L5.5 3.2Z" fill="${agent.color}" stroke="#06141a" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+      <span class="swarm-cursor-pill">${agent.label}</span>
+    `;
+    return el;
+  }
+
+  function createBoxEl(step, color) {
+    const box = document.createElement("div");
+    box.className = "swarm-box";
+    box.style.setProperty("--agent-color", color);
+    box.style.left = `${step.docLeft - window.scrollX}px`;
+    box.style.top = `${step.docTop - window.scrollY}px`;
+    box.style.width = "0px";
+    box.style.height = "0px";
+    box.innerHTML = `
+      <span class="swarm-box-label">${step.name} · ${Math.round(step.rectW)}×${Math.round(step.rectH)}</span>
+      <span class="swarm-corner swarm-corner--tl"></span>
+      <span class="swarm-corner swarm-corner--tr"></span>
+      <span class="swarm-corner swarm-corner--bl"></span>
+      <span class="swarm-corner swarm-corner--br"></span>
+    `;
+    return box;
+  }
+
+  function spawnClickRing(container, docX, docY, color) {
+    const x = docX - window.scrollX;
+    const y = docY - window.scrollY;
+    if (y < -20 || y > window.innerHeight + 20) return;
+    const ring = document.createElement("div");
+    ring.className = "swarm-click-ring";
+    ring.style.setProperty("--agent-color", color);
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    container.appendChild(ring);
+    window.setTimeout(() => ring.remove(), 500);
+  }
+
+  function buildFullPageSwarmSpecs() {
+    const specs = [];
+    const stats = Array.from(document.querySelectorAll(".snapshot-stats .stat-box"));
+    const pillars = Array.from(document.querySelectorAll("#about .pillar-card"));
+    const timelineItems = Array.from(
+      document.querySelectorAll("#experience-timeline .timeline-item:not(.is-hidden)")
+    );
+    const projectCards = Array.from(document.querySelectorAll("#projects .project-card"));
+    const skillCards = Array.from(document.querySelectorAll("#skills .skill-card"));
+    const eduCards = Array.from(document.querySelectorAll("#education .edu-card"));
+    const contactItems = Array.from(document.querySelectorAll("#contact .contact-item"));
+
+    const add = (track, el, name, start, end) => {
+      if (el) specs.push({ track, el, name, start, end });
+    };
+
+    // Hero (0 - 2200ms)
+    add(0, document.querySelector(".status-pill"), "status-pill", 40, 480);
+    add(0, document.querySelector(".hero-title"), "hero-title", 540, 1180);
+    add(0, document.querySelector(".hero-ctas"), "hero-ctas", 1250, 1780);
+    add(0, document.querySelector(".hero-meta"), "hero-meta", 1840, 2240);
+
+    add(1, document.querySelector(".hero-card"), "snapshot-card", 100, 740);
+    add(1, document.querySelector(".hero-card-header"), "identity", 820, 1300);
+    add(1, document.querySelector(".hero-subtitle"), "summary", 1360, 1920);
+    add(1, document.querySelector(".snapshot-focus"), "core-stack", 1960, 2380);
+
+    add(2, stats[0], "metric-exp", 440, 920);
+    add(2, stats[1], "metric-lead", 960, 1400);
+    add(2, stats[2], "metric-gpa", 1450, 1880);
+    add(2, stats[3], "metric-stack", 1920, 2340);
+
+    // Section 01: About (2420 - 3850ms)
+    add(0, document.querySelector("#about .section-head"), "01-profile", 2420, 2960);
+    add(1, document.querySelector("#about .about-summary-card"), "exec-summary", 2560, 3420);
+    add(2, pillars[0], "pillar-product", 2680, 3260);
+    add(2, pillars[1], "pillar-arch", 3320, 3860);
+
+    // Section 02: Experience (3950 - 6100ms)
+    add(0, document.querySelector("#experience .section-head"), "02-experience", 3950, 4440);
+    timelineItems.forEach((item, idx) => {
+      const track = idx % 3;
+      const start = 4380 + idx * 420;
+      const end = start + 560;
+      add(track, item, `role-${idx + 1}`, start, end);
+    });
+
+    // Section 03: Projects (6250 - 8050ms)
+    add(0, document.querySelector("#projects .section-head"), "03-projects", 6250, 6700);
+    add(0, projectCards[0], "proj-lead", 6740, 7360);
+    add(1, projectCards[1], "proj-pos-chat", 6480, 7120);
+    add(2, projectCards[2], "proj-finance", 6620, 7240);
+    add(1, projectCards[3], "proj-dashboard", 7260, 7820);
+    add(2, projectCards[4], "proj-hotel", 7380, 7960);
+
+    // Section 04: Skills (8100 - 9450ms)
+    add(0, document.querySelector("#skills .section-head"), "04-skills", 8100, 8540);
+    add(0, skillCards[0], "skill-product", 8580, 9160);
+    add(1, skillCards[1], "skill-frontend", 8340, 8960);
+    add(2, skillCards[2], "skill-backend", 8480, 9060);
+    add(1, skillCards[3], "skill-data", 9020, 9480);
+
+    // Section 05: Education (9600 - 10850ms)
+    add(0, document.querySelector("#education .section-head"), "05-education", 9600, 10020);
+    add(0, eduCards[0], "edu-nurul-fikri", 10060, 10660);
+    add(1, eduCards[1], "edu-petik", 9880, 10480);
+    add(2, eduCards[2], "edu-smk", 10020, 10640);
+
+    // Section 06: Contact & Footer (10950 - 12550ms)
+    add(0, document.querySelector("#contact .contact-info"), "06-contact", 10950, 11640);
+    add(1, document.querySelector("#contact .contact-form"), "contact-form", 11100, 11880);
+    contactItems.forEach((item, idx) => {
+      add(2, item, `channel-${idx + 1}`, 11050 + idx * 320, 11340 + idx * 320);
+    });
+    add(0, document.querySelector(".site-footer"), "footer", 11920, 12440);
+
+    return specs;
+  }
+
+  function startSwarm() {
+    if (prefersReducedMotion()) return;
+    if (swarmState.active) finishSwarm();
+
+    const stage = document.getElementById("swarm-stage");
+    const boxesEl = document.getElementById("swarm-boxes");
+    const cursorsEl = document.getElementById("swarm-cursors");
+    const hud = document.getElementById("swarm-hud");
+    if (!stage || !boxesEl || !cursorsEl || !hud) return;
+
+    const rawSpecs = buildFullPageSwarmSpecs();
+    if (!rawSpecs.length) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const clampX = (x) => Math.min(Math.max(x, 10), Math.max(vw - 155, 16));
+    const clampY = (y) => Math.min(Math.max(y, 10), Math.max(vh - 46, 16));
+
+    document.documentElement.classList.add("swarm-measuring");
+    const initScrollX = window.scrollX;
+    const initScrollY = window.scrollY;
+
+    const steps = rawSpecs.map((spec) => {
+      const r = spec.el.getBoundingClientRect();
+      const docLeft = r.left + initScrollX;
+      const docTop = r.top + initScrollY;
+      return {
+        ...spec,
+        docLeft,
+        docTop,
+        rectW: r.width,
+        rectH: r.height,
+        docX0: docLeft + 6,
+        docY0: docTop + 6,
+        docX1: docLeft + Math.max(r.width - 14, 10),
+        docY1: docTop + Math.max(r.height - 14, 10),
+        box: null,
+        done: false
+      };
+    });
+    document.documentElement.classList.remove("swarm-measuring");
+
+    swarmState.active = true;
+    swarmState.targets = steps.map((s) => s.el);
+    swarmState.targets.forEach((el) => {
+      el.classList.remove("is-built");
+      el.classList.add("swarm-target");
+    });
+
+    document.documentElement.classList.remove("js-hero-fallback");
+    document.documentElement.classList.add("swarm-active");
+    boxesEl.innerHTML = "";
+    cursorsEl.innerHTML = "";
+    stage.hidden = false;
+    hud.hidden = false;
+
+    const agents = [
+      {
+        color: "#2dd4bf",
+        label: getTranslation("swarm.agent1"),
+        docX: vw * 0.14 + initScrollX,
+        docY: vh * 0.72 + initScrollY
+      },
+      {
+        color: "#38bdf8",
+        label: getTranslation("swarm.agent2"),
+        docX: vw * 0.82 + initScrollX,
+        docY: vh * 0.2 + initScrollY
+      },
+      {
+        color: "#fbbf24",
+        label: getTranslation("swarm.agent3"),
+        docX: vw * 0.78 + initScrollX,
+        docY: vh * 0.78 + initScrollY
+      }
+    ];
+
+    agents.forEach((agent) => {
+      agent.originDocX = agent.docX;
+      agent.originDocY = agent.docY;
+      agent.el = createCursorEl(agent);
+      agent.el.style.transform = `translate3d(${clampX(agent.docX - initScrollX)}px, ${clampY(agent.docY - initScrollY)}px, 0)`;
+      cursorsEl.appendChild(agent.el);
+    });
+
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const maxStepEnd = Math.max(...steps.map((s) => s.end));
+    const returnStart = maxStepEnd + 220;
+    const totalDuration = returnStart + 650;
+
+    let virtualElapsed = 0;
+    let lastNow = performance.now();
+    let camY = initScrollY;
+    let countersStarted = false;
+
+    const frame = (now) => {
+      if (!swarmState.active) return;
+      const dtMs = Math.min(now - lastNow, 50);
+      lastNow = now;
+      virtualElapsed += dtMs * swarmState.speed;
+
+      if (!countersStarted && virtualElapsed >= 850) {
+        countersStarted = true;
+        animateStatCounters(0);
+      }
+
+      // Compute smooth camera scroll target following active sections
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+      let desiredCamY = camY;
+      if (virtualElapsed < 1750) {
+        desiredCamY = 0;
+      } else if (virtualElapsed < returnStart) {
+        const currentSteps = steps.filter(
+          (s) => virtualElapsed >= s.start - 180 && virtualElapsed <= s.end + 120
+        );
+        if (currentSteps.length) {
+          const avgDocTop =
+            currentSteps.reduce((sum, s) => sum + s.docTop, 0) / currentSteps.length;
+          desiredCamY = Math.min(Math.max(avgDocTop - Math.min(130, vh * 0.16), 0), maxScroll);
+        }
+      } else {
+        desiredCamY = 0;
+      }
+
+      const followRate = virtualElapsed >= returnStart ? 7.5 : 5.2;
+      camY += (desiredCamY - camY) * (1 - Math.exp(-(dtMs / 1000) * followRate * swarmState.speed));
+      window.scrollTo(0, camY);
+
+      const curScrollX = window.scrollX;
+      const curScrollY = window.scrollY;
+
+      [0, 1, 2].forEach((trackIdx) => {
+        const agent = agents[trackIdx];
+        const trackSteps = steps.filter((s) => s.track === trackIdx);
+        let activeStep = null;
+        let prevStep = null;
+
+        for (let i = 0; i < trackSteps.length; i += 1) {
+          const s = trackSteps[i];
+          if (virtualElapsed >= s.start && virtualElapsed <= s.end) {
+            activeStep = s;
+            prevStep = i > 0 ? trackSteps[i - 1] : null;
+            break;
+          }
+          if (virtualElapsed > s.end) {
+            prevStep = s;
+          }
+        }
+
+        trackSteps.forEach((s) => {
+          if (virtualElapsed >= s.end && !s.done) {
+            s.done = true;
+            s.el.classList.add("is-built", "is-visible");
+            if (s.box) {
+              s.box.style.width = `${s.rectW}px`;
+              s.box.style.height = `${s.rectH}px`;
+              s.box.classList.add("is-fading");
+            }
+            spawnClickRing(boxesEl, s.docX1, s.docY1, agent.color);
+          }
+
+          // Keep every active/fading wireframe glued to DOM position during scroll
+          if (s.box) {
+            s.box.style.left = `${s.docLeft - curScrollX}px`;
+            s.box.style.top = `${s.docTop - curScrollY}px`;
+          }
+        });
+
+        if (activeStep) {
+          const p = Math.min(
+            Math.max((virtualElapsed - activeStep.start) / (activeStep.end - activeStep.start), 0),
+            1
+          );
+          const fromX = prevStep ? prevStep.docX1 : agent.originDocX;
+          const fromY = prevStep ? prevStep.docY1 : agent.originDocY;
+
+          if (p < 0.34) {
+            const moveP = easeInOutCubic(p / 0.34);
+            agent.docX = fromX + (activeStep.docX0 - fromX) * moveP;
+            agent.docY = fromY + (activeStep.docY0 - fromY) * moveP;
+          } else {
+            if (!activeStep.box) {
+              activeStep.box = createBoxEl(activeStep, agent.color);
+              boxesEl.appendChild(activeStep.box);
+            }
+            const dragP = easeInOutCubic((p - 0.34) / 0.66);
+            agent.docX = activeStep.docX0 + (activeStep.docX1 - activeStep.docX0) * dragP;
+            agent.docY = activeStep.docY0 + (activeStep.docY1 - activeStep.docY0) * dragP;
+            activeStep.box.style.width = `${Math.max(activeStep.rectW * dragP, 8)}px`;
+            activeStep.box.style.height = `${Math.max(activeStep.rectH * dragP, 8)}px`;
+          }
+        } else if (virtualElapsed > maxStepEnd + 80) {
+          agent.el.classList.add("is-leaving");
+        }
+
+        const vx = clampX(agent.docX - curScrollX);
+        const vy = clampY(agent.docY - curScrollY);
+        agent.el.style.transform = `translate3d(${vx.toFixed(1)}px, ${vy.toFixed(1)}px, 0)`;
+      });
+
+      if (virtualElapsed < totalDuration) {
+        swarmState.rafId = window.requestAnimationFrame(frame);
+      } else {
+        swarmState.finishTimer = window.setTimeout(() => finishSwarm({ returnTop: true }), 120);
+      }
+    };
+
+    swarmState.rafId = window.requestAnimationFrame(frame);
+  }
+
+  function initCursorSwarm() {
+    const skipBtn = document.getElementById("swarm-skip-btn");
+    const speedBtn = document.getElementById("swarm-speed-btn");
+    const replayBtn = document.getElementById("swarm-replay-btn");
+
+    if (skipBtn) {
+      skipBtn.addEventListener("click", () => finishSwarm());
+    }
+
+    if (speedBtn) {
+      speedBtn.addEventListener("click", () => {
+        swarmState.speed = swarmState.speed === 1 ? 2 : 1;
+        speedBtn.textContent = `${swarmState.speed}×`;
+      });
+    }
+
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => {
+        if (window.scrollY > 12) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.setTimeout(startSwarm, 420);
+        } else {
+          startSwarm();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && swarmState.active) {
+        finishSwarm();
+      }
+    });
+
+    // Interrupt auto-scroll cleanly if visitor interacts manually via wheel or touch
+    window.addEventListener(
+      "wheel",
+      () => {
+        if (swarmState.active) finishSwarm();
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchstart",
+      () => {
+        if (swarmState.active) finishSwarm();
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "resize",
+      () => {
+        if (swarmState.active) finishSwarm();
+      },
+      { passive: true }
+    );
+
+    if (!prefersReducedMotion() && window.scrollY < 140) {
+      window.requestAnimationFrame(() => startSwarm());
+    } else {
+      document.documentElement.classList.add("js-hero-fallback");
+      animateStatCounters(260);
+    }
+  }
+
   function initExecutiveMotion() {
     if (prefersReducedMotion()) return;
 
@@ -584,35 +1070,6 @@
       );
       updateProgress();
     }
-
-    // Smooth executive counter animation for snapshot metrics
-    document.querySelectorAll(".stat-num[data-count-target]").forEach((el) => {
-      const target = Number(el.getAttribute("data-count-target"));
-      const start = Number(el.getAttribute("data-count-start") || 0);
-      const decimals = Number(el.getAttribute("data-count-decimals") || 0);
-      const suffix = el.getAttribute("data-count-suffix") || "";
-      if (!Number.isFinite(target)) return;
-
-      const duration = 850;
-      const startTime = performance.now() + 260;
-
-      const tick = (now) => {
-        if (now < startTime) {
-          window.requestAnimationFrame(tick);
-          return;
-        }
-        const elapsed = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - elapsed, 3);
-        const current = start + (target - start) * eased;
-        const formatted = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
-        el.textContent = `${formatted}${suffix}`;
-        if (elapsed < 1) {
-          window.requestAnimationFrame(tick);
-        }
-      };
-
-      window.requestAnimationFrame(tick);
-    });
 
     // Subtle cursor radial spotlight on desktop hover devices
     if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
@@ -685,6 +1142,7 @@
     initCopyButtons();
     initContactForm();
     initExecutiveMotion();
+    initCursorSwarm();
     initScrollSpyAndReveal();
   });
 })();

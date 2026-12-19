@@ -1435,28 +1435,258 @@ html[data-theme="light"] .skill-badge--data {
   }
 }
 
-.js-motion .hero-content .status-pill {
+.js-motion.js-hero-fallback .hero-content .status-pill {
   animation: heroEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
 }
 
-.js-motion .hero-content .hero-title {
+.js-motion.js-hero-fallback .hero-content .hero-title {
   animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
-.js-motion .hero-content .hero-subtitle {
+.js-motion.js-hero-fallback .hero-content .hero-subtitle {
   animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
-.js-motion .hero-content .hero-ctas {
+.js-motion.js-hero-fallback .hero-content .hero-ctas {
   animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
 }
 
-.js-motion .hero-content .hero-meta {
+.js-motion.js-hero-fallback .hero-content .hero-meta {
   animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
 }
 
-.js-motion .hero-card {
+.js-motion.js-hero-fallback .hero-card {
   animation: heroCardEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+/* Cursor Swarm Build Mode */
+html.swarm-measuring .reveal,
+html.swarm-measuring .swarm-target {
+  transform: none !important;
+  transition: none !important;
+}
+
+html.swarm-active {
+  scroll-behavior: auto;
+}
+
+html.swarm-active .swarm-target {
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.swarm-active .swarm-target.is-built {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.swarm-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.swarm-box {
+  position: fixed;
+  border: 1.5px dashed var(--agent-color, var(--accent-bright));
+  border-radius: 10px;
+  background: rgba(20, 184, 166, 0.05);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  will-change: width, height, opacity;
+}
+
+.swarm-box.is-fading {
+  opacity: 0;
+}
+
+.swarm-box-label {
+  position: absolute;
+  left: 0;
+  top: -22px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #06141a;
+  background: var(--agent-color, var(--accent-bright));
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35);
+}
+
+.swarm-corner {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border: 1.5px solid var(--agent-color, var(--accent-bright));
+  border-radius: 1px;
+}
+
+.swarm-corner--tl { top: -3px; left: -3px; }
+.swarm-corner--tr { top: -3px; right: -3px; }
+.swarm-corner--bl { bottom: -3px; left: -3px; }
+.swarm-corner--br { bottom: -3px; right: -3px; }
+
+.swarm-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.35s ease;
+}
+
+.swarm-cursor.is-leaving {
+  opacity: 0;
+}
+
+.swarm-cursor-arrow {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(2, 6, 23, 0.5));
+}
+
+.swarm-cursor-pill {
+  margin-top: 13px;
+  margin-left: -3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #06141a;
+  background: var(--agent-color, var(--accent-bright));
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.35);
+  white-space: nowrap;
+}
+
+.swarm-click-ring {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--agent-color, var(--accent-bright));
+  pointer-events: none;
+  animation: swarmClickPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes swarmClickPulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes swarmHudIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.swarm-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 260;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 9px 7px 13px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: swarmHudIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.swarm-hud-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swarm-speed-btn {
+  border: 1px solid var(--border);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-primary);
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.swarm-speed-btn:hover {
+  border-color: var(--border-strong);
+  background: rgba(148, 163, 184, 0.22);
+}
+
+html[data-theme="light"] .swarm-hud {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+}
+
+.swarm-hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
+}
+
+.swarm-skip-btn {
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.swarm-skip-btn:hover {
+  border-color: var(--border-strong);
+  background: rgba(20, 184, 166, 0.22);
+}
+
+.swarm-replay-btn svg {
+  width: 15px;
+  height: 15px;
 }
 
 .timeline-item.is-filtering-in {
@@ -1597,13 +1827,15 @@ html[data-theme="light"] .skill-badge--data {
 
   .ambient-orb,
   .status-dot::after,
-  .js-motion .hero-content .status-pill,
-  .js-motion .hero-content .hero-title,
-  .js-motion .hero-content .hero-subtitle,
-  .js-motion .hero-content .hero-ctas,
-  .js-motion .hero-content .hero-meta,
-  .js-motion .hero-card,
+  .js-motion.js-hero-fallback .hero-content .status-pill,
+  .js-motion.js-hero-fallback .hero-content .hero-title,
+  .js-motion.js-hero-fallback .hero-content .hero-subtitle,
+  .js-motion.js-hero-fallback .hero-content .hero-ctas,
+  .js-motion.js-hero-fallback .hero-content .hero-meta,
+  .js-motion.js-hero-fallback .hero-card,
   .timeline-item.is-filtering-in,
+  .swarm-click-ring,
+  .swarm-hud,
   .toast {
     animation: none !important;
   }
@@ -1631,6 +1863,9 @@ html[data-theme="light"] .skill-badge--data {
 
   .ambient-bg,
   .scroll-progress,
+  .swarm-stage,
+  .swarm-hud,
+  .swarm-replay-btn,
   .site-header,
   .hero-ctas,
   .filter-group,
