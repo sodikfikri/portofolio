@@ -90,6 +90,10 @@ textarea {
   font-family: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -1470,17 +1474,36 @@ html.swarm-active {
   scroll-behavior: auto;
 }
 
-html.swarm-active .swarm-target {
+html.swarm-active #experience .timeline::before {
+  transition: opacity 0.45s ease;
+}
+
+html.swarm-active #experience .timeline:not(.rail-built)::before {
   opacity: 0;
-  transform: translateY(10px) scale(0.985);
+}
+
+html.swarm-active .reveal:not(.swarm-target) {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+html.swarm-active .swarm-target:not(.is-built),
+html.swarm-active .reveal.swarm-target:not(.is-built) {
+  opacity: 0 !important;
+  transform: translateY(10px) scale(0.985) !important;
+  transition: none !important;
+  pointer-events: none;
+}
+
+html.swarm-active .swarm-target.is-built,
+html.swarm-active .reveal.swarm-target.is-built {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
   transition:
     opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.swarm-active .swarm-target.is-built {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  transition-delay: 0ms !important;
 }
 
 .swarm-stage {

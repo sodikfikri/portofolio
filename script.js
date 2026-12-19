@@ -615,6 +615,9 @@
       el.style.removeProperty("--reveal-delay");
     });
 
+    const timelineEl = document.querySelector("#experience .timeline");
+    if (timelineEl) timelineEl.classList.remove("rail-built");
+
     document.documentElement.classList.remove("swarm-active");
 
     const stage = document.getElementById("swarm-stage");
@@ -683,6 +686,12 @@
     const timelineItems = Array.from(
       document.querySelectorAll("#experience-timeline .timeline-item:not(.is-hidden)")
     );
+    const featuredSubRoles = timelineItems[0]
+      ? Array.from(timelineItems[0].querySelectorAll(".sub-role"))
+      : [];
+    const featuredTags = timelineItems[0]
+      ? timelineItems[0].querySelector(".pill-row")
+      : null;
     const projectCards = Array.from(document.querySelectorAll("#projects .project-card"));
     const skillCards = Array.from(document.querySelectorAll("#skills .skill-card"));
     const eduCards = Array.from(document.querySelectorAll("#education .edu-card"));
@@ -692,7 +701,7 @@
       if (el) specs.push({ track, el, name, start, end });
     };
 
-    // Hero (0 - 2200ms)
+    // Hero (0 - 2380ms)
     add(0, document.querySelector(".status-pill"), "status-pill", 40, 480);
     add(0, document.querySelector(".hero-title"), "hero-title", 540, 1180);
     add(0, document.querySelector(".hero-ctas"), "hero-ctas", 1250, 1780);
@@ -708,49 +717,78 @@
     add(2, stats[2], "metric-gpa", 1450, 1880);
     add(2, stats[3], "metric-stack", 1920, 2340);
 
-    // Section 01: About (2420 - 3850ms)
-    add(0, document.querySelector("#about .section-head"), "01-profile", 2420, 2960);
-    add(1, document.querySelector("#about .about-summary-card"), "exec-summary", 2560, 3420);
-    add(2, pillars[0], "pillar-product", 2680, 3260);
-    add(2, pillars[1], "pillar-arch", 3320, 3860);
+    // Section 01: Profile / About (2420 - 4180ms)
+    add(0, document.querySelector("#about .section-kicker"), "01-kicker", 2420, 2740);
+    add(0, document.querySelector("#about .section-title"), "01-title", 2780, 3220);
+    add(0, document.querySelector("#about .section-lead"), "01-lead", 3260, 3720);
 
-    // Section 02: Experience (3950 - 6100ms)
-    add(0, document.querySelector("#experience .section-head"), "02-experience", 3950, 4440);
-    timelineItems.forEach((item, idx) => {
-      const track = idx % 3;
-      const start = 4380 + idx * 420;
-      const end = start + 560;
-      add(track, item, `role-${idx + 1}`, start, end);
+    add(1, document.querySelector("#about .about-summary-card"), "exec-summary", 2520, 3180);
+    add(1, document.querySelector("#about .about-highlights"), "key-highlights", 3260, 3840);
+
+    add(2, pillars[0], "pillar-product", 2680, 3360);
+    add(2, pillars[1], "pillar-arch", 3420, 4120);
+
+    // Section 02: Experience (4200 - 7420ms)
+    add(0, document.querySelector("#experience .section-kicker"), "02-kicker", 4200, 4520);
+    add(0, document.querySelector("#experience .section-title"), "02-title", 4560, 4940);
+    add(1, document.querySelector("#experience .filter-group"), "role-filters", 4340, 4880);
+
+    if (timelineItems[0]) {
+      add(0, timelineItems[0], "current-company", 4980, 5420);
+      add(1, featuredSubRoles[0], "role-product-lead", 5480, 5940);
+      add(2, featuredSubRoles[1], "role-sw-engineer", 5540, 6040);
+      add(0, featuredTags, "current-stack", 6080, 6460);
+    }
+
+    timelineItems.slice(1).forEach((item, idx) => {
+      const track = (idx + 1) % 3;
+      const start = 6120 + idx * 430;
+      const end = start + 580;
+      add(track, item, `role-${idx + 2}`, start, end);
     });
 
-    // Section 03: Projects (6250 - 8050ms)
-    add(0, document.querySelector("#projects .section-head"), "03-projects", 6250, 6700);
-    add(0, projectCards[0], "proj-lead", 6740, 7360);
-    add(1, projectCards[1], "proj-pos-chat", 6480, 7120);
-    add(2, projectCards[2], "proj-finance", 6620, 7240);
-    add(1, projectCards[3], "proj-dashboard", 7260, 7820);
-    add(2, projectCards[4], "proj-hotel", 7380, 7960);
+    // Section 03: Projects (7480 - 9460ms)
+    add(0, document.querySelector("#projects .section-kicker"), "03-kicker", 7480, 7780);
+    add(1, document.querySelector("#projects .section-title"), "03-title", 7600, 7980);
+    add(2, document.querySelector("#projects .section-lead"), "03-lead", 7720, 8140);
 
-    // Section 04: Skills (8100 - 9450ms)
-    add(0, document.querySelector("#skills .section-head"), "04-skills", 8100, 8540);
-    add(0, skillCards[0], "skill-product", 8580, 9160);
-    add(1, skillCards[1], "skill-frontend", 8340, 8960);
-    add(2, skillCards[2], "skill-backend", 8480, 9060);
-    add(1, skillCards[3], "skill-data", 9020, 9480);
+    add(0, projectCards[0], "proj-lead", 8040, 8680);
+    add(1, projectCards[1], "proj-pos-chat", 8180, 8820);
+    add(2, projectCards[2], "proj-finance", 8320, 8940);
+    add(0, projectCards[3], "proj-dashboard", 8760, 9320);
+    add(1, projectCards[4], "proj-hotel", 8900, 9440);
 
-    // Section 05: Education (9600 - 10850ms)
-    add(0, document.querySelector("#education .section-head"), "05-education", 9600, 10020);
-    add(0, eduCards[0], "edu-nurul-fikri", 10060, 10660);
-    add(1, eduCards[1], "edu-petik", 9880, 10480);
-    add(2, eduCards[2], "edu-smk", 10020, 10640);
+    // Section 04: Skills (9520 - 11050ms)
+    add(0, document.querySelector("#skills .section-kicker"), "04-kicker", 9520, 9820);
+    add(1, document.querySelector("#skills .section-title"), "04-title", 9640, 10020);
+    add(2, document.querySelector("#skills .section-lead"), "04-lead", 9740, 10140);
 
-    // Section 06: Contact & Footer (10950 - 12550ms)
-    add(0, document.querySelector("#contact .contact-info"), "06-contact", 10950, 11640);
-    add(1, document.querySelector("#contact .contact-form"), "contact-form", 11100, 11880);
+    add(0, skillCards[0], "skill-product", 10080, 10640);
+    add(1, skillCards[1], "skill-frontend", 10180, 10760);
+    add(2, skillCards[2], "skill-backend", 10280, 10840);
+    add(0, skillCards[3], "skill-data", 10680, 11100);
+
+    // Section 05: Education (11160 - 12460ms)
+    add(0, document.querySelector("#education .section-kicker"), "05-kicker", 11160, 11480);
+    add(1, document.querySelector("#education .section-title"), "05-title", 11280, 11700);
+
+    add(0, eduCards[0], "edu-nurul-fikri", 11740, 12340);
+    add(1, eduCards[1], "edu-petik", 11820, 12400);
+    add(2, eduCards[2], "edu-smk", 11900, 12460);
+
+    // Section 06: Contact & Footer (12540 - 14450ms)
+    add(0, document.querySelector("#contact .contact-panel"), "06-contact-card", 12540, 13040);
+    add(0, document.querySelector("#contact .section-kicker"), "06-kicker", 13100, 13400);
+    add(0, document.querySelector("#contact .section-title"), "06-title", 13440, 13840);
+    add(0, document.querySelector("#contact .contact-info > .card-text"), "06-lead", 13880, 14240);
+
+    add(1, document.querySelector("#contact .contact-form"), "contact-form", 13160, 13960);
+
     contactItems.forEach((item, idx) => {
-      add(2, item, `channel-${idx + 1}`, 11050 + idx * 320, 11340 + idx * 320);
+      add(2, item, `channel-${idx + 1}`, 13120 + idx * 360, 13440 + idx * 360);
     });
-    add(0, document.querySelector(".site-footer"), "footer", 11920, 12440);
+
+    add(1, document.querySelector(".site-footer"), "footer", 14020, 14440);
 
     return specs;
   }
@@ -770,7 +808,7 @@
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const clampX = (x) => Math.min(Math.max(x, 10), Math.max(vw - 155, 16));
+    const clampX = (x) => Math.min(Math.max(x, 10), Math.max(vw - 196, 16));
     const clampY = (y) => Math.min(Math.max(y, 10), Math.max(vh - 46, 16));
 
     document.documentElement.classList.add("swarm-measuring");
@@ -800,9 +838,12 @@
     swarmState.active = true;
     swarmState.targets = steps.map((s) => s.el);
     swarmState.targets.forEach((el) => {
-      el.classList.remove("is-built");
+      el.classList.remove("is-built", "is-visible");
       el.classList.add("swarm-target");
     });
+
+    const timelineEl = document.querySelector("#experience .timeline");
+    if (timelineEl) timelineEl.classList.remove("rail-built");
 
     document.documentElement.classList.remove("js-hero-fallback");
     document.documentElement.classList.add("swarm-active");
@@ -849,6 +890,7 @@
     let lastNow = performance.now();
     let camY = initScrollY;
     let countersStarted = false;
+    let railRevealed = false;
 
     const frame = (now) => {
       if (!swarmState.active) return;
@@ -859,6 +901,11 @@
       if (!countersStarted && virtualElapsed >= 850) {
         countersStarted = true;
         animateStatCounters(0);
+      }
+
+      if (!railRevealed && virtualElapsed >= 4980) {
+        railRevealed = true;
+        if (timelineEl) timelineEl.classList.add("rail-built");
       }
 
       // Compute smooth camera scroll target following active sections
@@ -983,12 +1030,10 @@
 
     if (replayBtn) {
       replayBtn.addEventListener("click", () => {
-        if (window.scrollY > 12) {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          window.setTimeout(startSwarm, 420);
-        } else {
-          startSwarm();
+        if (window.scrollY > 4) {
+          window.scrollTo({ top: 0, behavior: "auto" });
         }
+        window.requestAnimationFrame(() => startSwarm());
       });
     }
 
@@ -1089,6 +1134,7 @@
       document.documentElement.classList.add("js-reveal");
       const revealObserver = new IntersectionObserver(
         (entries) => {
+          if (swarmState.active) return;
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add("is-visible");
