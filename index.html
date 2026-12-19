@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moh. Sodik Fikri — Product Team Lead &amp; Software Engineer</title>
+  <meta
+    name="description"
+    content="Portfolio of Moh. Sodik Fikri — Product Team Lead &amp; Full-Stack Software Engineer bridging product strategy, Scrum delivery, and scalable web engineering."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b121c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2314b8a6' stroke-opacity='0.45' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='26' fill='%232dd4bf'%3ESF%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skip">Skip to main content</a>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--teal"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Header / Navbar -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Moh. Sodik Fikri Home">
+        <span class="brand-mark" aria-hidden="true">SF</span>
+        <span class="brand-text">
+          <span class="brand-name">Moh. Sodik Fikri</span>
+          <span class="brand-role" data-i18n="nav.role">Product Lead &amp; Engineer</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#about" class="nav-link" data-i18n="nav.about">About</a>
+        <a href="#experience" class="nav-link" data-i18n="nav.experience">Experience</a>
+        <a href="#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
+        <a href="#skills" class="nav-link" data-i18n="nav.skills">Skills</a>
+        <a href="#education" class="nav-link" data-i18n="nav.education">Education</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm print-btn"
+          id="print-btn"
+          aria-label="Print or save portfolio as PDF"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span data-i18n="nav.print">Print PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Mobile Navigation">
+        <a href="#about" class="mobile-nav-link" data-i18n="nav.about">About</a>
+        <a href="#experience" class="mobile-nav-link" data-i18n="nav.experience">Experience</a>
+        <a href="#projects" class="mobile-nav-link" data-i18n="nav.projects">Projects</a>
+        <a href="#skills" class="mobile-nav-link" data-i18n="nav.skills">Skills</a>
+        <a href="#education" class="mobile-nav-link" data-i18n="nav.education">Education</a>
+        <a href="#contact" class="mobile-nav-link" data-i18n="nav.contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.status">Product Team Lead @ InterActive Technologies Corp</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero.title">
+            Bridging <span class="text-gradient">Product Strategy</span> &amp; Full-Stack Web Engineering.
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            I’m <strong>Moh. Sodik Fikri</strong> — a Software Engineer turned Product Leader with 7+ years of experience building scalable web applications, leading cross-functional Scrum teams, and turning complex business requirements into reliable products.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#contact" class="btn btn--primary" data-i18n="hero.ctaPrimary">
+              Let's Collaborate
+            </a>
+            <a href="#experience" class="btn btn--outline" data-i18n="hero.ctaSecondary">
+              Explore Career Journey
+            </a>
+            <a
+              href="https://www.linkedin.com/in/moh-sodik-fikri-1246091b2"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--ghost"
+              aria-label="LinkedIn Profile"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span class="meta-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span data-i18n="hero.location">Surabaya &amp; Probolinggo, East Java, Indonesia</span>
+            </span>
+            <span class="meta-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <a href="mailto:sodikfikri.job@gmail.com">sodikfikri.job@gmail.com</a>
+            </span>
+          </div>
+        </div>
+
+        <!-- Executive Snapshot Card -->
+        <aside class="hero-card" aria-label="Executive Snapshot">
+          <div class="hero-card-header">
+            <div class="avatar-monogram" aria-hidden="true">MSF</div>
+            <div>
+              <h2 class="hero-card-name">Moh. Sodik Fikri</h2>
+              <p class="hero-card-role" data-i18n="snapshot.role">Product Team Lead &amp; Software Engineer</p>
+            </div>
+          </div>
+
+          <div class="snapshot-stats">
+            <div class="stat-box">
+              <span class="stat-value">7+ <small data-i18n="snapshot.yrs">Yrs</small></span>
+              <span class="stat-label" data-i18n="snapshot.expLabel">Engineering &amp; Product (2019–Present)</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">2025</span>
+              <span class="stat-label" data-i18n="snapshot.leadLabel">Appointed Product Team Lead</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">3.70</span>
+              <span class="stat-label" data-i18n="snapshot.gpaLabel">B.Sc. Informatics GPA (Nurul Fikri)</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">Full-Stack</span>
+              <span class="stat-label" data-i18n="snapshot.stackLabel">Next.js, TS, React/Remix &amp; Node.js</span>
+            </div>
+          </div>
+
+          <div class="snapshot-focus">
+            <span class="snapshot-focus-label" data-i18n="snapshot.coreLabel">Core Intersection</span>
+            <div class="pill-row">
+              <span class="tag">Product Development</span>
+              <span class="tag">Scrum</span>
+              <span class="tag">Next.js</span>
+              <span class="tag">TypeScript</span>
+              <span class="tag">React.js (Remix)</span>
+              <span class="tag">Node.js</span>
+              <span class="tag">Laravel</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- About & Dual-Track Philosophy -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="about.kicker">01 / PROFILE</span>
+          <h2 class="section-title" data-i18n="about.title">Engineering Depth Meets Product Ownership</h2>
+          <p class="section-lead" data-i18n="about.lead">
+            From writing my first production PHP &amp; JavaScript systems in 2019 to leading product teams today, my focus has stayed consistent: deliver clean, user-centered software that drives measurable business value.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <article class="card about-summary-card reveal">
+            <h3 class="card-title" data-i18n="about.summaryTitle">Executive Summary</h3>
+            <p class="card-text" data-i18n="about.summaryP1">
+              I am a web development professional and Product Team Lead with a proven track record of building, optimizing, and leading web applications tailored to real client and business specifications.
+            </p>
+            <p class="card-text" data-i18n="about.summaryP2">
+              Because I grew up in full-stack software engineering—spanning Next.js, React.js (Remix), TypeScript, Node.js, Express, Socket.io, Laravel, Yii, and CodeIgniter—I bridge the gap between product vision, Scrum execution, UI/UX standards, and backend system reality.
+            </p>
+            <div class="about-highlights">
+              <div class="highlight-item">
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <span data-i18n="about.h1">End-to-end delivery from UI mockups to backend APIs and responsive UX optimization</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <span data-i18n="about.h2">Cross-functional team collaboration using Scrum and iterative product development</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-dot" aria-hidden="true"></span>
+                <span data-i18n="about.h3">Adaptable across enterprise finance, POS, real-time messaging, and back-office platforms</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="pillars-stack">
+            <article class="card pillar-card reveal">
+              <div class="pillar-icon pillar-icon--teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title" data-i18n="about.pillar1Title">Product &amp; Team Leadership</h3>
+                <p class="card-text" data-i18n="about.pillar1Desc">
+                  Guiding product roadmaps, sprint cadence with Scrum, stakeholder alignment, and translating business goals into clear, shippable engineering milestones.
+                </p>
+              </div>
+            </article>
+
+            <article class="card pillar-card reveal">
+              <div class="pillar-icon pillar-icon--cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title" data-i18n="about.pillar2Title">Full-Stack Web Architecture</h3>
+                <p class="card-text" data-i18n="about.pillar2Desc">
+                  Hands-on engineering across modern Next.js/TypeScript/React frontends, Node.js/Express &amp; real-time Socket.io APIs, and robust PHP frameworks (Laravel, Yii, CodeIgniter) backed by MySQL.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Career Experience Section -->
+    <section class="section section--alt" id="experience">
+      <div class="container">
+        <div class="section-head section-head--row reveal">
+          <div>
+            <span class="section-kicker" data-i18n="exp.kicker">02 / CAREER TIMELINE</span>
+            <h2 class="section-title" data-i18n="exp.title">Professional Experience</h2>
+          </div>
+
+          <div class="filter-group" role="tablist" aria-label="Filter experience by focus">
+            <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true" data-i18n="exp.filterAll">All Roles</button>
+            <button type="button" class="filter-btn" data-filter="leadership" role="tab" aria-selected="false" data-i18n="exp.filterLead">Product &amp; Leadership</button>
+            <button type="button" class="filter-btn" data-filter="engineering" role="tab" aria-selected="false" data-i18n="exp.filterEng">Engineering</button>
+          </div>
+        </div>
+
+        <div class="timeline" id="experience-timeline">
+          <!-- Item 1: InterActive Technologies Corp -->
+          <article class="timeline-item reveal" data-category="leadership engineering">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="card timeline-card timeline-card--featured">
+              <div class="timeline-top">
+                <div>
+                  <span class="company-badge" data-i18n="exp.currentBadge">Current Company</span>
+                  <h3 class="timeline-company">InterActive Technologies Corp</h3>
+                  <p class="timeline-location" data-i18n="exp.c1.loc">Surabaya / Indonesia · 2 yrs 7 mos</p>
+                </div>
+                <span class="timeline-period">Jun 2024 – Present</span>
+              </div>
+
+              <div class="role-progression">
+                <div class="sub-role">
+                  <div class="sub-role-head">
+                    <h4 class="sub-role-title" data-i18n="exp.c1.r1Title">Product Team Lead</h4>
+                    <span class="sub-role-date" data-i18n="exp.c1.r1Date">Apr 2025 – Present · 1 yr 9 mos</span>
+                  </div>
+                  <p class="sub-role-desc" data-i18n="exp.c1.r1Desc">
+                    Leading product development direction, team coordination, and Scrum execution—aligning engineering deliverables with business objectives and brand standards.
+                  </p>
+                </div>
+
+                <div class="sub-role">
+                  <div class="sub-role-head">
+                    <h4 class="sub-role-title" data-i18n="exp.c1.r2Title">Software Engineer &amp; Web Project Leader</h4>
+                    <span class="sub-role-date" data-i18n="exp.c1.r2Date">Jun 2024 – Present · 2 yrs 7 mos</span>
+                  </div>
+                  <ul class="bullet-list">
+                    <li data-i18n="exp.c1.b1">Planned end-to-end website development, converting design mockups into production web experiences using Next.js, TypeScript, HTML, CSS, JavaScript, jQuery, AJAX, and JSON.</li>
+                    <li data-i18n="exp.c1.b2">Provided front-end architecture and engineering support to craft visually consistent interfaces aligned with brand guidelines.</li>
+                    <li data-i18n="exp.c1.b3">Enhanced user experience by implementing responsive layouts and optimizing front-end website performance.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="pill-row">
+                <span class="tag">Product Development</span>
+                <span class="tag">Scrum</span>
+                <span class="tag">Project Leadership</span>
+                <span class="tag">Next.js</span>
+                <span class="tag">TypeScript</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">HTML / CSS</span>
+                <span class="tag">AJAX / JSON</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 2: PT Integrasi Megakanal Agensi -->
+          <article class="timeline-item reveal" data-category="engineering">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="card timeline-card">
+              <div class="timeline-top">
+                <div>
+                  <h3 class="timeline-company">PT Integrasi Megakanal Agensi</h3>
+                  <p class="timeline-role" data-i18n="exp.c2.role">Web Developer</p>
+                  <p class="timeline-location" data-i18n="exp.c2.loc">South Jakarta, Indonesia · 8 mos</p>
+                </div>
+                <span class="timeline-period">Aug 2023 – Mar 2024</span>
+              </div>
+              <ul class="bullet-list">
+                <li data-i18n="exp.c2.b1">Built a Point of Sale (POS) frontend application using React.js (Remix).</li>
+                <li data-i18n="exp.c2.b2">Engineered a real-time chat API and messaging service powered by Socket.io.</li>
+                <li data-i18n="exp.c2.b3">Developed backend REST API systems with Node.js and Express.js.</li>
+                <li data-i18n="exp.c2.b4">Maintained and enhanced corporate back-office web dashboards built with the Yii Framework.</li>
+              </ul>
+              <div class="pill-row">
+                <span class="tag">React.js (Remix)</span>
+                <span class="tag">Node.js</span>
+                <span class="tag">Express.js</span>
+                <span class="tag">Socket.io</span>
+                <span class="tag">Yii Framework</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 3: PT. Shibly Teknologi Solusi -->
+          <article class="timeline-item reveal" data-category="engineering">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="card timeline-card">
+              <div class="timeline-top">
+                <div>
+                  <h3 class="timeline-company">PT. Shibly Teknologi Solusi</h3>
+                  <p class="timeline-role" data-i18n="exp.c3.role">Web Developer (Remote &amp; Onsite)</p>
+                  <p class="timeline-location" data-i18n="exp.c3.loc">East Jakarta, Indonesia · 1 yr</p>
+                </div>
+                <span class="timeline-period">Jul 2022 – Jun 2023</span>
+              </div>
+              <ul class="bullet-list">
+                <li data-i18n="exp.c3.b1">Built and maintained interactive dashboard web applications using Laravel and JavaScript (Remote Web Developer, Jul–Dec 2022; Onsite Web Developer, Jan–Jun 2023).</li>
+                <li data-i18n="exp.c3.b2">Designed and developed backend APIs using Node.js to power dashboard workflows and integrations.</li>
+              </ul>
+              <div class="pill-row">
+                <span class="tag">Laravel</span>
+                <span class="tag">PHP</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">Node.js</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 4: PT Swa Nusa Multimedia -->
+          <article class="timeline-item reveal" data-category="engineering">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="card timeline-card">
+              <div class="timeline-top">
+                <div>
+                  <h3 class="timeline-company">PT Swa Nusa Multimedia</h3>
+                  <p class="timeline-role" data-i18n="exp.c4.role">Software Developer</p>
+                  <p class="timeline-location" data-i18n="exp.c4.loc">DKI Jakarta, Indonesia · 3 yrs 4 mos</p>
+                </div>
+                <span class="timeline-period">Sep 2019 – Dec 2022</span>
+              </div>
+              <ul class="bullet-list">
+                <li data-i18n="exp.c4.b1">Built company finance web applications supporting operational and financial workflows.</li>
+                <li data-i18n="exp.c4.b2">Developed frontend modules using Laravel and JavaScript with asynchronous API integration via AJAX.</li>
+                <li data-i18n="exp.c4.b3">Built backend API services using Node.js and Express.js.</li>
+              </ul>
+              <div class="pill-row">
+                <span class="tag">Laravel</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">AJAX</span>
+                <span class="tag">Node.js</span>
+                <span class="tag">Express.js</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Systems & Projects -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="proj.kicker">03 / SELECTED WORK</span>
+          <h2 class="section-title" data-i18n="proj.title">Systems &amp; Products Delivered</h2>
+          <p class="section-lead" data-i18n="proj.lead">
+            Key platforms and applications built across product leadership, real-time messaging, retail POS, enterprise finance, and hospitality.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="card project-card project-card--wide reveal">
+            <div class="project-meta">
+              <span class="project-type" data-i18n="proj.p1.type">Product Leadership &amp; Web Platform</span>
+              <span class="project-year">2024 – Present</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p1.title">Enterprise Web Delivery &amp; Product Team Leadership</h3>
+            <p class="project-company">InterActive Technologies Corp</p>
+            <p class="card-text" data-i18n="proj.p1.desc">
+              Directing product development and cross-functional delivery as Product Team Lead while architecting responsive, brand-aligned web experiences from design mockups to optimized production interfaces.
+            </p>
+            <div class="pill-row">
+              <span class="tag">Product Development</span>
+              <span class="tag">Scrum</span>
+              <span class="tag">Next.js</span>
+              <span class="tag">TypeScript</span>
+              <span class="tag">Responsive UX</span>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div class="project-meta">
+              <span class="project-type" data-i18n="proj.p2.type">Retail &amp; Real-Time Systems</span>
+              <span class="project-year">2023 – 2024</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p2.title">POS Frontend &amp; Real-Time Chat Platform</h3>
+            <p class="project-company">PT Integrasi Megakanal Agensi</p>
+            <p class="card-text" data-i18n="proj.p2.desc">
+              Built a modern Point of Sale (POS) web application with React.js (Remix), paired with a real-time chat engine using Socket.io, Node.js/Express APIs, and Yii back-office dashboard maintenance.
+            </p>
+            <div class="pill-row">
+              <span class="tag">React.js (Remix)</span>
+              <span class="tag">Socket.io</span>
+              <span class="tag">Node.js / Express</span>
+              <span class="tag">Yii</span>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div class="project-meta">
+              <span class="project-type" data-i18n="proj.p3.type">Enterprise Finance</span>
+              <span class="project-year">2019 – 2022</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p3.title">Company Finance Web Application</h3>
+            <p class="project-company">PT Swa Nusa Multimedia</p>
+            <p class="card-text" data-i18n="proj.p3.desc">
+              Engineered internal financial management applications combining Laravel &amp; JavaScript frontends, dynamic AJAX API integrations, and Node.js (Express) backend services.
+            </p>
+            <div class="pill-row">
+              <span class="tag">Laravel</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">AJAX</span>
+              <span class="tag">Node.js</span>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div class="project-meta">
+              <span class="project-type" data-i18n="proj.p4.type">Operations Dashboard</span>
+              <span class="project-year">2022 – 2023</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p4.title">Web Dashboard &amp; API Suite</h3>
+            <p class="project-company">PT. Shibly Teknologi Solusi</p>
+            <p class="card-text" data-i18n="proj.p4.desc">
+              Developed and maintained business web dashboards in Laravel and JavaScript supported by custom Node.js REST APIs across both remote and onsite delivery teams.
+            </p>
+            <div class="pill-row">
+              <span class="tag">Laravel</span>
+              <span class="tag">JavaScript</span>
+              <span class="tag">Node.js API</span>
+            </div>
+          </article>
+
+          <article class="card project-card reveal">
+            <div class="project-meta">
+              <span class="project-type" data-i18n="proj.p5.type">Hospitality / Capstone</span>
+              <span class="project-year">2018 – 2019</span>
+            </div>
+            <h3 class="project-title" data-i18n="proj.p5.title">Hotel Booking Application</h3>
+            <p class="project-company">PeTIK IT Bootcamp</p>
+            <p class="card-text" data-i18n="proj.p5.desc">
+              Designed and delivered a complete end-to-end hotel reservation web application using CodeIgniter 3 and MySQL as the formal bootcamp graduation milestone.
+            </p>
+            <div class="pill-row">
+              <span class="tag">CodeIgniter 3</span>
+              <span class="tag">PHP</span>
+              <span class="tag">MySQL</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills Matrix -->
+    <section class="section section--alt" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="skills.kicker">04 / CAPABILITIES</span>
+          <h2 class="section-title" data-i18n="skills.title">Product &amp; Engineering Stack</h2>
+          <p class="section-lead" data-i18n="skills.lead">
+            A balanced toolkit combining agile product leadership with practical full-stack web technologies.
+          </p>
+        </div>
+
+        <div class="skills-grid">
+          <article class="card skill-card reveal">
+            <div class="skill-card-head">
+              <span class="skill-badge skill-badge--lead" data-i18n="skills.g1.badge">Leadership</span>
+              <h3 class="card-title" data-i18n="skills.g1.title">Product &amp; Delivery</h3>
+            </div>
+            <ul class="skill-list">
+              <li data-i18n="skills.g1.s1">Product Development &amp; Roadmapping</li>
+              <li data-i18n="skills.g1.s2">Scrum &amp; Agile Team Leadership</li>
+              <li data-i18n="skills.g1.s3">Project Planning &amp; Client Alignment</li>
+              <li data-i18n="skills.g1.s4">UX Responsiveness &amp; Performance</li>
+            </ul>
+          </article>
+
+          <article class="card skill-card reveal">
+            <div class="skill-card-head">
+              <span class="skill-badge skill-badge--fe" data-i18n="skills.g2.badge">Frontend</span>
+              <h3 class="card-title" data-i18n="skills.g2.title">Interface Engineering</h3>
+            </div>
+            <div class="pill-row">
+              <span class="tag">Next.js</span>
+              <span class="tag">TypeScript</span>
+              <span class="tag">JavaScript (ES6+)</span>
+              <span class="tag">React.js</span>
+              <span class="tag">Remix</span>
+              <span class="tag">HTML5</span>
+              <span class="tag">CSS3</span>
+              <span class="tag">jQuery</span>
+              <span class="tag">AJAX / JSON</span>
+            </div>
+          </article>
+
+          <article class="card skill-card reveal">
+            <div class="skill-card-head">
+              <span class="skill-badge skill-badge--be" data-i18n="skills.g3.badge">Backend</span>
+              <h3 class="card-title" data-i18n="skills.g3.title">APIs &amp; Server Systems</h3>
+            </div>
+            <div class="pill-row">
+              <span class="tag">Node.js</span>
+              <span class="tag">Express.js</span>
+              <span class="tag">Socket.io</span>
+              <span class="tag">PHP</span>
+              <span class="tag">Laravel</span>
+              <span class="tag">Yii Framework</span>
+              <span class="tag">CodeIgniter</span>
+            </div>
+          </article>
+
+          <article class="card skill-card reveal">
+            <div class="skill-card-head">
+              <span class="skill-badge skill-badge--data" data-i18n="skills.g4.badge">Foundation</span>
+              <h3 class="card-title" data-i18n="skills.g4.title">Data &amp; Workflow</h3>
+            </div>
+            <div class="pill-row">
+              <span class="tag">MySQL</span>
+              <span class="tag">RESTful APIs</span>
+              <span class="tag">Real-Time WebSockets</span>
+              <span class="tag">Git</span>
+              <span class="tag">Mockup-to-Code</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education & Bootcamp -->
+    <section class="section" id="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker" data-i18n="edu.kicker">05 / EDUCATION</span>
+          <h2 class="section-title" data-i18n="edu.title">Academic &amp; Technical Foundation</h2>
+        </div>
+
+        <div class="edu-grid">
+          <article class="card edu-card reveal">
+            <div class="edu-top">
+              <span class="edu-year">2019 – 2023</span>
+              <span class="edu-gpa" data-i18n="edu.e1.gpa">GPA 3.70</span>
+            </div>
+            <h3 class="edu-school">STT Terpadu Nurul Fikri</h3>
+            <p class="edu-degree" data-i18n="edu.e1.degree">Bachelor of Science in Informatics Engineering (Teknik Informatika)</p>
+            <p class="card-text" data-i18n="edu.e1.desc">
+              Completed undergraduate studies in Informatics Engineering while actively working in industry as a software developer—combining computer science fundamentals with production delivery.
+            </p>
+          </article>
+
+          <article class="card edu-card reveal">
+            <div class="edu-top">
+              <span class="edu-year">Jul 2018 – Jul 2019</span>
+              <span class="edu-badge" data-i18n="edu.e2.badge">Bootcamp</span>
+            </div>
+            <h3 class="edu-school">PeTIK (ICT Islamic Boarding School)</h3>
+            <p class="edu-degree" data-i18n="edu.e2.degree">Intensive IT &amp; Software Engineering Bootcamp</p>
+            <p class="card-text" data-i18n="edu.e2.desc">
+              Completed an intensive one-year software engineering program, delivering a full CodeIgniter 3 hotel booking web application as the final graduation project.
+            </p>
+          </article>
+
+          <article class="card edu-card reveal">
+            <div class="edu-top">
+              <span class="edu-year" data-i18n="edu.e3.year">Vocational</span>
+              <span class="edu-badge" data-i18n="edu.e3.badge">RPL</span>
+            </div>
+            <h3 class="edu-school">SMK Darullughah Wal Karomah</h3>
+            <p class="edu-degree" data-i18n="edu.e3.degree">High School Diploma in Software Engineering</p>
+            <p class="card-text" data-i18n="edu.e3.desc">
+              Built my earliest foundation in programming logic, databases, and structured software development.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section section--alt" id="contact">
+      <div class="container">
+        <div class="contact-panel card reveal">
+          <div class="contact-info">
+            <span class="section-kicker" data-i18n="contact.kicker">06 / GET IN TOUCH</span>
+            <h2 class="section-title" data-i18n="contact.title">Let’s Build Something Impactful</h2>
+            <p class="card-text" data-i18n="contact.lead">
+              Open to conversations around Product Leadership, Engineering Management, Technical Advisory, and Full-Stack Web Architecture.
+            </p>
+
+            <div class="contact-methods">
+              <div class="contact-item">
+                <div>
+                  <span class="contact-label" data-i18n="contact.emailLabel">Primary Email</span>
+                  <a href="mailto:sodikfikri.job@gmail.com" class="contact-value">sodikfikri.job@gmail.com</a>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm copy-btn"
+                  data-copy="sodikfikri.job@gmail.com"
+                  data-i18n="contact.copy"
+                >
+                  Copy
+                </button>
+              </div>
+
+              <div class="contact-item">
+                <div>
+                  <span class="contact-label" data-i18n="contact.phoneLabel">Phone / WhatsApp</span>
+                  <a href="tel:+6289648229162" class="contact-value">+62 896-4822-9162</a>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm copy-btn"
+                  data-copy="+6289648229162"
+                  data-i18n="contact.copy"
+                >
+                  Copy
+                </button>
+              </div>
+
+              <div class="contact-item">
+                <div>
+                  <span class="contact-label">LinkedIn</span>
+                  <a
+                    href="https://www.linkedin.com/in/moh-sodik-fikri-1246091b2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="contact-value"
+                  >
+                    linkedin.com/in/moh-sodik-fikri-1246091b2
+                  </a>
+                </div>
+                <a
+                  href="https://www.linkedin.com/in/moh-sodik-fikri-1246091b2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--ghost btn--sm"
+                  data-i18n="contact.open"
+                >
+                  Open
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form">
+            <h3 class="card-title" data-i18n="contact.formTitle">Send a Quick Note</h3>
+            <p class="form-hint" data-i18n="contact.formHint">
+              Composes an email draft in your default mail client.
+            </p>
+
+            <label class="field">
+              <span data-i18n="contact.nameLabel">Your Name</span>
+              <input type="text" id="sender-name" name="name" required placeholder="e.g. Budi Santoso" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="contact.subjectLabel">Topic</span>
+              <input type="text" id="sender-subject" name="subject" required placeholder="e.g. Product Leadership Inquiry" />
+            </label>
+
+            <label class="field">
+              <span data-i18n="contact.messageLabel">Message</span>
+              <textarea id="sender-message" name="message" rows="4" required placeholder="Tell me about your product or team..."></textarea>
+            </label>
+
+            <button type="submit" class="btn btn--primary btn--full" data-i18n="contact.submit">
+              Compose Email
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        © <span id="current-year">2026</span> Moh. Sodik Fikri · <span data-i18n="footer.note">Product Team Lead &amp; Software Engineer</span>
+      </p>
+      <a href="#top" class="back-to-top" data-i18n="footer.top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
