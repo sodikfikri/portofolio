@@ -384,6 +384,7 @@
   }
 
   function applyLanguage(lang) {
+    if (swarmState.active) finishSwarm();
     state.lang = TRANSLATIONS[lang] ? lang : "en";
     localStorage.setItem("msf_lang", state.lang);
     document.documentElement.lang = state.lang;
@@ -597,8 +598,19 @@
     rafId: 0,
     finishTimer: 0,
     speed: 1,
+    steps: [],
     targets: []
   };
+
+  function restoreTypedStep(step) {
+    if (step && step.mode === "type" && step.originalHTML !== undefined) {
+      if (step.el.innerHTML !== step.originalHTML) {
+        step.el.innerHTML = step.originalHTML;
+      }
+      step.el.classList.remove("is-typing-host");
+      step.tokens = null;
+    }
+  }
 
   function finishSwarm(options = {}) {
     if (!swarmState.active) return;
@@ -606,9 +618,12 @@
     window.cancelAnimationFrame(swarmState.rafId);
     window.clearTimeout(swarmState.finishTimer);
 
+    swarmState.steps.forEach((step) => restoreTypedStep(step));
+    swarmState.steps = [];
+
     swarmState.targets.forEach((el) => {
       el.classList.add("is-built");
-      el.classList.remove("swarm-target");
+      el.classList.remove("swarm-target", "is-typing-host");
     });
     swarmState.targets = [];
 
@@ -637,6 +652,75 @@
     }
   }
 
+  function prepareTypedStep(step) {
+    const el = step.el;
+    const originalHTML = el.innerHTML;
+    const totalLen = (el.textContent || "").trim().length;
+    if (!totalLen) return false;
+
+    const chunkSize = totalLen <= 65 ? 1 : totalLen <= 170 ? 2 : 3;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.trim().length > 0) {
+        textNodes.push(node);
+      }
+    }
+    if (!textNodes.length) return false;
+
+    const tokens = [];
+    textNodes.forEach((txtNode, nodeIdx) => {
+      const str = txtNode.nodeValue;
+      const frag = document.createDocumentFragment();
+      let i = 0;
+      while (i < str.length) {
+        let end = i + chunkSize;
+        if (/\s/.test(str[i])) {
+          end = i + 1;
+          while (end < str.length && /\s/.test(str[end])) {
+            end += 1;
+          }
+          // Skip leading HTML indentation before the first visible character
+          if (nodeIdx === 0 && i === 0) {
+            frag.appendChild(document.createTextNode(str.slice(i, end)));
+            i = end;
+            continue;
+          }
+        } else {
+          while (end > i + 1 && /\s/.test(str[end - 1])) {
+            end -= 1;
+          }
+        }
+        const span = document.createElement("span");
+        span.className = "sw-ch";
+        span.textContent = str.slice(i, end);
+        frag.appendChild(span);
+        tokens.push(span);
+        i = end;
+      }
+      txtNode.parentNode.replaceChild(frag, txtNode);
+    });
+
+    if (!tokens.length) {
+      el.innerHTML = originalHTML;
+      return false;
+    }
+
+    step.originalHTML = originalHTML;
+    step.tokens = tokens;
+    step.revealedCount = 0;
+    return true;
+  }
+
+  function createCaretEl(color) {
+    const caret = document.createElement("div");
+    caret.className = "swarm-caret";
+    caret.style.setProperty("--agent-color", color);
+    caret.hidden = true;
+    return caret;
+  }
+
   function createCursorEl(agent) {
     const el = document.createElement("div");
     el.className = "swarm-cursor";
@@ -652,12 +736,12 @@
 
   function createBoxEl(step, color) {
     const box = document.createElement("div");
-    box.className = "swarm-box";
+    box.className = step.mode === "type" ? "swarm-box swarm-box--typing" : "swarm-box";
     box.style.setProperty("--agent-color", color);
     box.style.left = `${step.docLeft - window.scrollX}px`;
     box.style.top = `${step.docTop - window.scrollY}px`;
-    box.style.width = "0px";
-    box.style.height = "0px";
+    box.style.width = step.mode === "type" ? `${step.rectW}px` : "0px";
+    box.style.height = step.mode === "type" ? `${step.rectH}px` : "0px";
     box.innerHTML = `
       <span class="swarm-box-label">${step.name} · ${Math.round(step.rectW)}×${Math.round(step.rectH)}</span>
       <span class="swarm-corner swarm-corner--tl"></span>
@@ -699,98 +783,101 @@
     const eduCards = Array.from(document.querySelectorAll("#education .edu-card"));
     const contactItems = Array.from(document.querySelectorAll("#contact .contact-item"));
 
-    const add = (track, el, name, start, end) => {
-      if (el) specs.push({ track, el, name, start, end });
+    const add = (track, el, name, start, end, mode = "box") => {
+      if (el) specs.push({ track, el, name, start, end, mode });
     };
 
-    // Hero (0 - 2380ms)
-    add(0, document.querySelector(".status-pill"), "status-pill", 40, 480);
-    add(0, document.querySelector(".hero-title"), "hero-title", 540, 1180);
-    add(0, document.querySelector(".hero-ctas"), "hero-ctas", 1250, 1780);
-    add(0, document.querySelector(".hero-meta"), "hero-meta", 1840, 2240);
+    // Hero (0 - 2650ms) — live headline + summary typing alongside Snapshot card construction
+    add(0, document.querySelector(".status-pill"), "status-pill", 40, 460, "box");
+    add(0, document.querySelector(".hero-title"), "type:headline", 500, 1580, "type");
+    add(0, document.querySelector(".hero-ctas"), "hero-ctas", 1640, 2140, "box");
+    add(0, document.querySelector(".hero-meta"), "hero-meta", 2200, 2580, "box");
 
-    add(1, document.querySelector(".hero-card"), "snapshot-card", 100, 740);
-    add(1, document.querySelector(".hero-card-header"), "identity", 820, 1300);
-    add(1, document.querySelector(".hero-subtitle"), "summary", 1360, 1920);
-    add(1, document.querySelector(".snapshot-focus"), "core-stack", 1960, 2380);
+    add(1, document.querySelector(".hero-card"), "snapshot-card", 80, 680, "box");
+    add(1, document.querySelector(".hero-card-header"), "identity", 740, 1180, "box");
+    add(1, document.querySelector(".hero-subtitle"), "type:summary", 1240, 2240, "type");
+    add(1, document.querySelector(".snapshot-focus"), "core-stack", 2280, 2660, "box");
 
-    add(2, stats[0], "metric-exp", 440, 920);
-    add(2, stats[1], "metric-lead", 960, 1400);
-    add(2, stats[2], "metric-gpa", 1450, 1880);
-    add(2, stats[3], "metric-stack", 1920, 2340);
+    add(2, stats[0], "metric-exp", 420, 900, "box");
+    add(2, stats[1], "metric-lead", 940, 1380, "box");
+    add(2, stats[2], "metric-gpa", 1420, 1860, "box");
+    add(2, stats[3], "metric-stack", 1900, 2320, "box");
 
-    // Section 01: Profile / About (2420 - 4180ms)
-    add(0, document.querySelector("#about .section-kicker"), "01-kicker", 2420, 2740);
-    add(0, document.querySelector("#about .section-title"), "01-title", 2780, 3220);
-    add(0, document.querySelector("#about .section-lead"), "01-lead", 3260, 3720);
+    // Section 01: Profile / About (2720 - 4760ms)
+    add(0, document.querySelector("#about .section-kicker"), "type:01-kicker", 2720, 3060, "type");
+    add(0, document.querySelector("#about .section-title"), "type:01-title", 3100, 3760, "type");
+    add(0, document.querySelector("#about .section-lead"), "type:01-lead", 3800, 4560, "type");
 
-    add(1, document.querySelector("#about .about-summary-card"), "exec-summary", 2520, 3180);
-    add(1, document.querySelector("#about .about-highlights"), "key-highlights", 3260, 3840);
+    add(1, document.querySelector("#about .about-summary-card"), "exec-card", 2780, 3300, "box");
+    add(1, document.querySelector("#about .profile-portrait-wrap"), "profile-photo", 3340, 3780, "box");
+    add(1, document.querySelector("#about .about-summary-card .card-title"), "type:summary-head", 3820, 4220, "type");
+    add(1, document.querySelector("#about .about-highlights"), "key-highlights", 4260, 4720, "box");
 
-    add(2, pillars[0], "pillar-product", 2680, 3360);
-    add(2, pillars[1], "pillar-arch", 3420, 4120);
+    add(2, pillars[0], "pillar-product", 2940, 3620, "box");
+    add(2, pillars[1], "pillar-arch", 3680, 4420, "box");
 
-    // Section 02: Experience (4200 - 7420ms)
-    add(0, document.querySelector("#experience .section-kicker"), "02-kicker", 4200, 4520);
-    add(0, document.querySelector("#experience .section-title"), "02-title", 4560, 4940);
-    add(1, document.querySelector("#experience .filter-group"), "role-filters", 4340, 4880);
+    // Section 02: Experience (4820 - 8350ms)
+    add(0, document.querySelector("#experience .section-kicker"), "type:02-kicker", 4820, 5160, "type");
+    add(0, document.querySelector("#experience .section-title"), "type:02-title", 5200, 5780, "type");
+    add(1, document.querySelector("#experience .filter-group"), "role-filters", 4940, 5480, "box");
 
     if (timelineItems[0]) {
-      add(0, timelineItems[0], "current-company", 4980, 5420);
-      add(1, featuredSubRoles[0], "role-product-lead", 5480, 5940);
-      add(2, featuredSubRoles[1], "role-sw-engineer", 5540, 6040);
-      add(0, featuredTags, "current-stack", 6080, 6460);
+      add(0, timelineItems[0], "current-company", 5820, 6240, "box");
+      add(0, timelineItems[0].querySelector(".timeline-company"), "type:company", 6280, 6760, "type");
+      add(1, featuredSubRoles[0], "role-product-lead", 6280, 6740, "box");
+      add(2, featuredSubRoles[1], "role-sw-engineer", 6360, 6860, "box");
+      add(0, featuredTags, "current-stack", 6880, 7280, "box");
     }
 
     timelineItems.slice(1).forEach((item, idx) => {
       const track = (idx + 1) % 3;
-      const start = 6120 + idx * 430;
+      const start = 6960 + idx * 430;
       const end = start + 580;
-      add(track, item, `role-${idx + 2}`, start, end);
+      add(track, item, `role-${idx + 2}`, start, end, "box");
     });
 
-    // Section 03: Projects (7480 - 9460ms)
-    add(0, document.querySelector("#projects .section-kicker"), "03-kicker", 7480, 7780);
-    add(1, document.querySelector("#projects .section-title"), "03-title", 7600, 7980);
-    add(2, document.querySelector("#projects .section-lead"), "03-lead", 7720, 8140);
+    // Section 03: Projects (8380 - 10520ms)
+    add(0, document.querySelector("#projects .section-kicker"), "type:03-kicker", 8380, 8700, "type");
+    add(1, document.querySelector("#projects .section-title"), "type:03-title", 8480, 9020, "type");
+    add(2, document.querySelector("#projects .section-lead"), "type:03-lead", 8580, 9220, "type");
 
-    add(0, projectCards[0], "proj-lead", 8040, 8680);
-    add(1, projectCards[1], "proj-pos-chat", 8180, 8820);
-    add(2, projectCards[2], "proj-finance", 8320, 8940);
-    add(0, projectCards[3], "proj-dashboard", 8760, 9320);
-    add(1, projectCards[4], "proj-hotel", 8900, 9440);
+    add(0, projectCards[0], "proj-lead", 9080, 9720, "box");
+    add(1, projectCards[1], "proj-pos-chat", 9220, 9860, "box");
+    add(2, projectCards[2], "proj-finance", 9360, 9980, "box");
+    add(0, projectCards[3], "proj-dashboard", 9800, 10360, "box");
+    add(1, projectCards[4], "proj-hotel", 9940, 10480, "box");
 
-    // Section 04: Skills (9520 - 11050ms)
-    add(0, document.querySelector("#skills .section-kicker"), "04-kicker", 9520, 9820);
-    add(1, document.querySelector("#skills .section-title"), "04-title", 9640, 10020);
-    add(2, document.querySelector("#skills .section-lead"), "04-lead", 9740, 10140);
+    // Section 04: Skills (10560 - 12220ms)
+    add(0, document.querySelector("#skills .section-kicker"), "type:04-kicker", 10560, 10880, "type");
+    add(1, document.querySelector("#skills .section-title"), "type:04-title", 10660, 11180, "type");
+    add(2, document.querySelector("#skills .section-lead"), "type:04-lead", 10760, 11340, "type");
 
-    add(0, skillCards[0], "skill-product", 10080, 10640);
-    add(1, skillCards[1], "skill-frontend", 10180, 10760);
-    add(2, skillCards[2], "skill-backend", 10280, 10840);
-    add(0, skillCards[3], "skill-data", 10680, 11100);
+    add(0, skillCards[0], "skill-product", 11220, 11780, "box");
+    add(1, skillCards[1], "skill-frontend", 11320, 11880, "box");
+    add(2, skillCards[2], "skill-backend", 11420, 11960, "box");
+    add(0, skillCards[3], "skill-data", 11820, 12240, "box");
 
-    // Section 05: Education (11160 - 12460ms)
-    add(0, document.querySelector("#education .section-kicker"), "05-kicker", 11160, 11480);
-    add(1, document.querySelector("#education .section-title"), "05-title", 11280, 11700);
+    // Section 05: Education (12320 - 13720ms)
+    add(0, document.querySelector("#education .section-kicker"), "type:05-kicker", 12320, 12640, "type");
+    add(1, document.querySelector("#education .section-title"), "type:05-title", 12440, 12960, "type");
 
-    add(0, eduCards[0], "edu-nurul-fikri", 11740, 12340);
-    add(1, eduCards[1], "edu-petik", 11820, 12400);
-    add(2, eduCards[2], "edu-smk", 11900, 12460);
+    add(0, eduCards[0], "edu-nurul-fikri", 13000, 13580, "box");
+    add(1, eduCards[1], "edu-petik", 13080, 13640, "box");
+    add(2, eduCards[2], "edu-smk", 13160, 13700, "box");
 
-    // Section 06: Contact & Footer (12540 - 14450ms)
-    add(0, document.querySelector("#contact .contact-panel"), "06-contact-card", 12540, 13040);
-    add(0, document.querySelector("#contact .section-kicker"), "06-kicker", 13100, 13400);
-    add(0, document.querySelector("#contact .section-title"), "06-title", 13440, 13840);
-    add(0, document.querySelector("#contact .contact-info > .card-text"), "06-lead", 13880, 14240);
+    // Section 06: Contact & Footer (13780 - 15850ms)
+    add(0, document.querySelector("#contact .contact-panel"), "06-contact-card", 13780, 14280, "box");
+    add(0, document.querySelector("#contact .section-kicker"), "type:06-kicker", 14340, 14660, "type");
+    add(0, document.querySelector("#contact .section-title"), "type:06-title", 14700, 15240, "type");
+    add(0, document.querySelector("#contact .contact-info > .card-text"), "type:06-lead", 15280, 15740, "type");
 
-    add(1, document.querySelector("#contact .contact-form"), "contact-form", 13160, 13960);
+    add(1, document.querySelector("#contact .contact-form"), "contact-form", 14420, 15220, "box");
 
     contactItems.forEach((item, idx) => {
-      add(2, item, `channel-${idx + 1}`, 13120 + idx * 360, 13440 + idx * 360);
+      add(2, item, `channel-${idx + 1}`, 14360 + idx * 360, 14680 + idx * 360, "box");
     });
 
-    add(1, document.querySelector(".site-footer"), "footer", 14020, 14440);
+    add(1, document.querySelector(".site-footer"), "footer", 15300, 15760, "box");
 
     return specs;
   }
@@ -821,7 +908,7 @@
       const r = spec.el.getBoundingClientRect();
       const docLeft = r.left + initScrollX;
       const docTop = r.top + initScrollY;
-      return {
+      const step = {
         ...spec,
         docLeft,
         docTop,
@@ -832,15 +919,28 @@
         docX1: docLeft + Math.max(r.width - 14, 10),
         docY1: docTop + Math.max(r.height - 14, 10),
         box: null,
+        typingStarted: false,
         done: false
       };
+      if (step.mode === "type") {
+        const ok = prepareTypedStep(step);
+        if (!ok) {
+          step.mode = "box";
+        } else {
+          const firstTokRect = step.tokens[0].getBoundingClientRect();
+          step.docX0 = firstTokRect.left + initScrollX;
+          step.docY0 = firstTokRect.top + initScrollY;
+        }
+      }
+      return step;
     });
     document.documentElement.classList.remove("swarm-measuring");
 
     swarmState.active = true;
+    swarmState.steps = steps;
     swarmState.targets = steps.map((s) => s.el);
     swarmState.targets.forEach((el) => {
-      el.classList.remove("is-built", "is-visible");
+      el.classList.remove("is-built", "is-visible", "is-typing-host");
       el.classList.add("swarm-target");
     });
 
@@ -878,6 +978,8 @@
     agents.forEach((agent) => {
       agent.originDocX = agent.docX;
       agent.originDocY = agent.docY;
+      agent.caretEl = createCaretEl(agent.color);
+      boxesEl.appendChild(agent.caretEl);
       agent.el = createCursorEl(agent);
       agent.el.style.transform = `translate3d(${clampX(agent.docX - initScrollX)}px, ${clampY(agent.docY - initScrollY)}px, 0)`;
       cursorsEl.appendChild(agent.el);
@@ -906,7 +1008,7 @@
         animateStatCounters(0);
       }
 
-      if (!railRevealed && virtualElapsed >= 4980) {
+      if (!railRevealed && virtualElapsed >= 5820) {
         railRevealed = true;
         if (timelineEl) timelineEl.classList.add("rail-built");
       }
@@ -914,7 +1016,7 @@
       // Compute smooth camera scroll target following active sections
       const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
       let desiredCamY = camY;
-      if (virtualElapsed < 1750) {
+      if (virtualElapsed < 1950) {
         desiredCamY = 0;
       } else if (virtualElapsed < returnStart) {
         const currentSteps = steps.filter(
@@ -957,6 +1059,10 @@
         trackSteps.forEach((s) => {
           if (virtualElapsed >= s.end && !s.done) {
             s.done = true;
+            if (s.mode === "type") {
+              restoreTypedStep(s);
+              agent.caretEl.hidden = true;
+            }
             s.el.classList.add("is-built", "is-visible");
             if (s.box) {
               s.box.style.width = `${s.rectW}px`;
@@ -981,23 +1087,70 @@
           const fromX = prevStep ? prevStep.docX1 : agent.originDocX;
           const fromY = prevStep ? prevStep.docY1 : agent.originDocY;
 
-          if (p < 0.34) {
-            const moveP = easeInOutCubic(p / 0.34);
-            agent.docX = fromX + (activeStep.docX0 - fromX) * moveP;
-            agent.docY = fromY + (activeStep.docY0 - fromY) * moveP;
-          } else {
-            if (!activeStep.box) {
-              activeStep.box = createBoxEl(activeStep, agent.color);
-              boxesEl.appendChild(activeStep.box);
+          if (activeStep.mode === "type") {
+            if (p < 0.24) {
+              agent.caretEl.hidden = true;
+              const moveP = easeInOutCubic(p / 0.24);
+              agent.docX = fromX + (activeStep.docX0 - fromX) * moveP;
+              agent.docY = fromY + (activeStep.docY0 - fromY) * moveP;
+            } else {
+              if (!activeStep.typingStarted) {
+                activeStep.typingStarted = true;
+                activeStep.el.classList.add("is-typing-host", "is-built");
+                if (!activeStep.box) {
+                  activeStep.box = createBoxEl(activeStep, agent.color);
+                  boxesEl.appendChild(activeStep.box);
+                }
+              }
+
+              const typeP = Math.min(Math.max((p - 0.24) / 0.72, 0), 1);
+              const targetCount = Math.ceil(typeP * activeStep.tokens.length);
+
+              while (activeStep.revealedCount < targetCount) {
+                activeStep.tokens[activeStep.revealedCount].classList.add("is-typed");
+                activeStep.revealedCount += 1;
+              }
+
+              const activeTok =
+                activeStep.tokens[Math.max(activeStep.revealedCount - 1, 0)];
+              const tokRect = activeTok.getBoundingClientRect();
+              const caretDocX =
+                (activeStep.revealedCount > 0 ? tokRect.right : tokRect.left) + curScrollX;
+              const caretDocY = tokRect.top + curScrollY;
+              const caretH = Math.max(tokRect.height * 0.92, 16);
+
+              agent.caretEl.hidden = false;
+              agent.caretEl.style.height = `${caretH}px`;
+              agent.caretEl.style.transform = `translate3d(${(caretDocX - curScrollX).toFixed(1)}px, ${(caretDocY - curScrollY).toFixed(1)}px, 0)`;
+
+              agent.docX = caretDocX + 3;
+              agent.docY = caretDocY + caretH * 0.52;
+              activeStep.docX1 = caretDocX;
+              activeStep.docY1 = caretDocY + caretH * 0.5;
             }
-            const dragP = easeInOutCubic((p - 0.34) / 0.66);
-            agent.docX = activeStep.docX0 + (activeStep.docX1 - activeStep.docX0) * dragP;
-            agent.docY = activeStep.docY0 + (activeStep.docY1 - activeStep.docY0) * dragP;
-            activeStep.box.style.width = `${Math.max(activeStep.rectW * dragP, 8)}px`;
-            activeStep.box.style.height = `${Math.max(activeStep.rectH * dragP, 8)}px`;
+          } else {
+            agent.caretEl.hidden = true;
+            if (p < 0.34) {
+              const moveP = easeInOutCubic(p / 0.34);
+              agent.docX = fromX + (activeStep.docX0 - fromX) * moveP;
+              agent.docY = fromY + (activeStep.docY0 - fromY) * moveP;
+            } else {
+              if (!activeStep.box) {
+                activeStep.box = createBoxEl(activeStep, agent.color);
+                boxesEl.appendChild(activeStep.box);
+              }
+              const dragP = easeInOutCubic((p - 0.34) / 0.66);
+              agent.docX = activeStep.docX0 + (activeStep.docX1 - activeStep.docX0) * dragP;
+              agent.docY = activeStep.docY0 + (activeStep.docY1 - activeStep.docY0) * dragP;
+              activeStep.box.style.width = `${Math.max(activeStep.rectW * dragP, 8)}px`;
+              activeStep.box.style.height = `${Math.max(activeStep.rectH * dragP, 8)}px`;
+            }
           }
-        } else if (virtualElapsed > maxStepEnd + 80) {
-          agent.el.classList.add("is-leaving");
+        } else {
+          agent.caretEl.hidden = true;
+          if (virtualElapsed > maxStepEnd + 80) {
+            agent.el.classList.add("is-leaving");
+          }
         }
 
         const vx = clampX(agent.docX - curScrollX);

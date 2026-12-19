@@ -665,19 +665,23 @@ html[data-theme="light"] .btn--primary {
   margin-bottom: 18px;
 }
 
-.avatar-monogram {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
+.avatar-frame {
+  width: 56px;
+  height: 56px;
   border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
   background: linear-gradient(145deg, #1b3644, #0f2933);
-  border: 1px solid var(--border-strong);
-  color: #5eead4;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: 0.05em;
+  box-shadow: 0 6px 18px rgba(20, 184, 166, 0.18);
   flex-shrink: 0;
+}
+
+.avatar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
 }
 
 .hero-card-name {
@@ -819,6 +823,55 @@ html[data-theme="light"] .btn--primary {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: 24px;
+}
+
+.about-profile-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.profile-portrait-wrap {
+  margin: 0;
+  width: 132px;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background: linear-gradient(160deg, rgba(20, 184, 166, 0.12), rgba(15, 23, 42, 0.55));
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.35);
+  flex-shrink: 0;
+}
+
+.profile-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-summary-card:hover .profile-portrait {
+  transform: scale(1.03);
+}
+
+.about-profile-intro {
+  min-width: 0;
+}
+
+.profile-role-pill {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  border: 1px solid rgba(45, 212, 191, 0.18);
 }
 
 .about-highlights {
@@ -1506,6 +1559,38 @@ html.swarm-active .reveal.swarm-target.is-built {
   transition-delay: 0ms !important;
 }
 
+html.swarm-active .swarm-target.is-typing-host {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.sw-ch {
+  visibility: hidden;
+}
+
+.sw-ch.is-typed {
+  visibility: visible;
+}
+
+.swarm-caret {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--agent-color, var(--accent-bright));
+  box-shadow: 0 0 10px var(--agent-color, var(--accent-bright));
+  pointer-events: none;
+  will-change: transform, height;
+  animation: swarmCaretBlink 0.72s step-end infinite;
+}
+
+@keyframes swarmCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
 .swarm-stage {
   position: fixed;
   inset: 0;
@@ -1527,6 +1612,11 @@ html.swarm-active .reveal.swarm-target.is-built {
 
 .swarm-box.is-fading {
   opacity: 0;
+}
+
+.swarm-box--typing {
+  border-style: dotted;
+  background: rgba(20, 184, 166, 0.025);
 }
 
 .swarm-box-label {
@@ -1821,6 +1911,15 @@ html[data-theme="light"] .swarm-hud {
     grid-template-columns: 1fr;
   }
 
+  .about-profile-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .profile-portrait-wrap {
+    width: 124px;
+  }
+
   .contact-panel {
     padding: 18px;
   }
@@ -1872,7 +1971,8 @@ html[data-theme="light"] .swarm-hud {
   .card:hover,
   .hero-card:hover,
   .stat-box:hover,
-  .tag:hover {
+  .tag:hover,
+  .about-summary-card:hover .profile-portrait {
     transform: none;
   }
 }
