@@ -487,6 +487,12 @@
           const categories = (item.getAttribute("data-category") || "").split(" ");
           const show = filter === "all" || categories.includes(filter);
           item.classList.toggle("is-hidden", !show);
+          item.classList.remove("is-filtering-in");
+          if (show) {
+            item.classList.add("is-visible");
+            void item.offsetWidth;
+            item.classList.add("is-filtering-in");
+          }
         });
       });
     });
@@ -535,6 +541,91 @@
     });
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function initExecutiveMotion() {
+    if (prefersReducedMotion()) return;
+
+    document.documentElement.classList.add("js-motion");
+
+    // Stagger siblings cleanly inside multi-card groups
+    document
+      .querySelectorAll(".bento-grid, .skills-grid, .edu-grid, .pillars-stack, .timeline")
+      .forEach((group) => {
+        const items = group.querySelectorAll(".reveal");
+        items.forEach((item, index) => {
+          const delay = Math.min(index * 75, 300);
+          item.style.setProperty("--reveal-delay", `${delay}ms`);
+        });
+      });
+
+    // Subtle scroll progress bar across top of header
+    const progressEl = document.getElementById("scroll-progress");
+    if (progressEl) {
+      let ticking = false;
+      const updateProgress = () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(Math.max(scrollTop / maxScroll, 0), 1) : 0;
+        progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        ticking = false;
+      };
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateProgress);
+          }
+        },
+        { passive: true }
+      );
+      updateProgress();
+    }
+
+    // Smooth executive counter animation for snapshot metrics
+    document.querySelectorAll(".stat-num[data-count-target]").forEach((el) => {
+      const target = Number(el.getAttribute("data-count-target"));
+      const start = Number(el.getAttribute("data-count-start") || 0);
+      const decimals = Number(el.getAttribute("data-count-decimals") || 0);
+      const suffix = el.getAttribute("data-count-suffix") || "";
+      if (!Number.isFinite(target)) return;
+
+      const duration = 850;
+      const startTime = performance.now() + 260;
+
+      const tick = (now) => {
+        if (now < startTime) {
+          window.requestAnimationFrame(tick);
+          return;
+        }
+        const elapsed = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - elapsed, 3);
+        const current = start + (target - start) * eased;
+        const formatted = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+        el.textContent = `${formatted}${suffix}`;
+        if (elapsed < 1) {
+          window.requestAnimationFrame(tick);
+        }
+      };
+
+      window.requestAnimationFrame(tick);
+    });
+
+    // Subtle cursor radial spotlight on desktop hover devices
+    if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+      document.querySelectorAll(".card, .hero-card").forEach((card) => {
+        card.addEventListener("pointermove", (event) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
+          card.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
+        });
+      });
+    }
+  }
+
   function initScrollSpyAndReveal() {
     const reveals = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window) {
@@ -544,6 +635,9 @@
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add("is-visible");
+              setTimeout(() => {
+                entry.target.style.removeProperty("--reveal-delay");
+              }, 900);
               revealObserver.unobserve(entry.target);
             }
           });
@@ -590,6 +684,7 @@
     initExperienceFilter();
     initCopyButtons();
     initContactForm();
+    initExecutiveMotion();
     initScrollSpyAndReveal();
   });
 })();

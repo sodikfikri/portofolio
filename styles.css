@@ -120,6 +120,7 @@ textarea {
   border-radius: 50%;
   filter: blur(110px);
   opacity: 0.35;
+  will-change: transform;
 }
 
 .ambient-orb--teal {
@@ -128,6 +129,7 @@ textarea {
   top: -160px;
   left: -120px;
   background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+  animation: orbFloatA 18s ease-in-out infinite alternate;
 }
 
 .ambient-orb--cyan {
@@ -136,6 +138,7 @@ textarea {
   top: 22%;
   right: -140px;
   background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 70%);
+  animation: orbFloatB 22s ease-in-out infinite alternate;
 }
 
 .ambient-grid {
@@ -168,6 +171,19 @@ html[data-theme="light"] .ambient-orb {
   -webkit-backdrop-filter: blur(16px);
   background: rgba(8, 13, 20, 0.78);
   border-bottom: 1px solid var(--border);
+}
+
+.scroll-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-cyan));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 10;
 }
 
 html[data-theme="light"] .site-header {
@@ -515,11 +531,22 @@ html[data-theme="light"] .btn--primary {
 }
 
 .status-dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--accent-bright);
   box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-bright);
+  opacity: 0;
+  animation: statusPulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .hero-title {
@@ -582,12 +609,47 @@ html[data-theme="light"] .btn--primary {
 
 /* Snapshot Card */
 .hero-card {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 26px;
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(12px);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.hero-card::before,
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(45, 212, 191, 0.085),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.hero-card:hover::before,
+.card:hover::before {
+  opacity: 1;
+}
+
+.hero-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+}
+
+.hero-card > *,
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-card-header {
@@ -638,6 +700,13 @@ html[data-theme="light"] .btn--primary {
   border-radius: var(--radius-sm);
   background: rgba(148, 163, 184, 0.05);
   border: 1px solid var(--border);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stat-box:hover {
+  border-color: var(--border-strong);
+  background: rgba(20, 184, 166, 0.07);
+  transform: translateY(-2px);
 }
 
 .stat-value {
@@ -674,16 +743,28 @@ html[data-theme="light"] .btn--primary {
 
 /* Generic Card */
 .card {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 24px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.3s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    background-color 0.25s ease;
 }
 
 .card:hover {
   border-color: var(--border-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.contact-panel.card:hover {
+  transform: none;
 }
 
 .card-title {
@@ -720,6 +801,13 @@ html[data-theme="light"] .btn--primary {
   background: var(--accent-soft);
   color: var(--accent-bright);
   border: 1px solid rgba(45, 212, 191, 0.16);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tag:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  background: rgba(20, 184, 166, 0.2);
 }
 
 /* About */
@@ -1266,23 +1354,138 @@ html[data-theme="light"] .skill-badge--data {
   font-size: 0.86rem;
   font-weight: 600;
   box-shadow: var(--shadow-lg);
+  animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Scroll Reveal */
+/* Executive Motion & Scroll Reveal */
+@keyframes orbFloatA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(36px, 28px, 0) scale(1.06);
+  }
+}
+
+@keyframes orbFloatB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-32px, 34px, 0) scale(1.05);
+  }
+}
+
+@keyframes statusPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  75% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes filterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.js-motion .hero-content .status-pill {
+  animation: heroEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+.js-motion .hero-content .hero-title {
+  animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.js-motion .hero-content .hero-subtitle {
+  animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.js-motion .hero-content .hero-ctas {
+  animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+.js-motion .hero-content .hero-meta {
+  animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+}
+
+.js-motion .hero-card {
+  animation: heroCardEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.timeline-item.is-filtering-in {
+  animation: filterReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .reveal {
   opacity: 1;
   transform: none;
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
 }
 
 .js-reveal .reveal {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(20px);
 }
 
 .js-reveal .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+.js-reveal .card.reveal.is-visible:not(.contact-panel):hover {
+  transform: translateY(-3px);
+  transition-delay: 0ms;
 }
 
 /* Responsive */
@@ -1392,10 +1595,30 @@ html[data-theme="light"] .skill-badge--data {
     scroll-behavior: auto;
   }
 
+  .ambient-orb,
+  .status-dot::after,
+  .js-motion .hero-content .status-pill,
+  .js-motion .hero-content .hero-title,
+  .js-motion .hero-content .hero-subtitle,
+  .js-motion .hero-content .hero-ctas,
+  .js-motion .hero-content .hero-meta,
+  .js-motion .hero-card,
+  .timeline-item.is-filtering-in,
+  .toast {
+    animation: none !important;
+  }
+
   .js-reveal .reveal {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .card:hover,
+  .hero-card:hover,
+  .stat-box:hover,
+  .tag:hover {
+    transform: none;
   }
 }
 
@@ -1407,6 +1630,7 @@ html[data-theme="light"] .skill-badge--data {
   }
 
   .ambient-bg,
+  .scroll-progress,
   .site-header,
   .hero-ctas,
   .filter-group,
